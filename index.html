@@ -22,16 +22,26 @@
             <!-- API Key Manager Section -->
             <section class="api-section">
                 <h2><i class="fas fa-key"></i> API Key Manager</h2>
-                <div class="api-instructions">
-                    <h3>How to get your API keys:</h3>
-                    <ol>
-                        <li>Visit <a href="https://aistudio.google.com/" target="_blank">Google AI Studio</a></li>
-                        <li>Sign in with your Google account</li>
-                        <li>Create a new API key for Imagen</li>
-                        <li>Copy and paste your API key below</li>
-                        <li>Add multiple keys for better reliability</li>
-                    </ol>
-                </div>
+                                 <div class="api-instructions">
+                     <h3>How to get your API keys:</h3>
+                     <ol>
+                         <li>Visit <a href="https://aistudio.google.com/" target="_blank">Google AI Studio</a></li>
+                         <li>Sign in with your Google account</li>
+                         <li>Go to "Get API key" and create a new API key</li>
+                         <li>Copy your API key (starts with "AIza...")</li>
+                         <li>Paste it below and click "Test API Key" to verify</li>
+                         <li>Add multiple keys for better reliability</li>
+                     </ol>
+                     <div style="margin-top: 15px; padding: 10px; background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 5px;">
+                         <strong>💡 Tip:</strong> If you get "API keys exhausted" error, try:
+                         <ul style="margin: 5px 0 0 20px;">
+                             <li>Check if your API key is correct</li>
+                             <li>Verify you have Imagen API access</li>
+                             <li>Check your API quota in Google AI Studio</li>
+                             <li>Try the "Test API Key" button first</li>
+                         </ul>
+                     </div>
+                 </div>
                 <div class="api-keys-container">
                     <div class="api-key-input">
                         <input type="password" id="apiKeyInput" placeholder="Enter your Google Imagen API Key">

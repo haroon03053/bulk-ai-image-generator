@@ -33,7 +33,43 @@ document.addEventListener('DOMContentLoaded', function() {
     loadApiKeysFromStorage();
     updateApiKeysDisplay();
     showEmptyGalleryState();
+    
+    // Add test API key button for debugging
+    addTestApiKeyButton();
 });
+
+// Add a test button to help debug API issues
+function addTestApiKeyButton() {
+    const testButton = document.createElement('button');
+    testButton.textContent = 'Test API Key';
+    testButton.className = 'btn btn-secondary';
+    testButton.style.marginLeft = '10px';
+    testButton.onclick = testApiKey;
+    
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    apiKeyInput.parentNode.appendChild(testButton);
+}
+
+async function testApiKey() {
+    const apiKey = document.getElementById('apiKeyInput').value.trim();
+    if (!apiKey) {
+        showError('Please enter an API key to test');
+        return;
+    }
+    
+    try {
+        showSuccess('Testing API key...');
+        const testPrompt = 'A simple red circle';
+        const result = await generateImageWithImagenAPI(testPrompt, '1:1', apiKey);
+        showSuccess('API key works! Test image generated successfully.');
+        
+        // Add test image to gallery
+        addImageToGallery(result, testPrompt);
+    } catch (error) {
+        showError(`API key test failed: ${error.message}`);
+        console.error('API Test Error:', error);
+    }
+}
 
 // Event Listeners
 function initializeEventListeners() {
@@ -291,7 +327,9 @@ async function generateImage(prompt, aspectRatio) {
             console.warn(`API key failed, trying next one... (${attempts}/${maxAttempts})`);
             
             if (attempts >= maxAttempts) {
-                throw new Error('All API keys have been exhausted');
+                // If all API keys fail, show a helpful error message
+                console.error('All API keys failed. Error details:', error);
+                throw new Error(`All API keys failed. Please check your API keys and try again. Error: ${error.message}`);
             }
         }
     }
@@ -301,55 +339,40 @@ async function generateImageWithImagenAPI(prompt, aspectRatio, apiKey) {
     // Convert aspect ratio to width and height
     const dimensions = getDimensionsFromAspectRatio(aspectRatio);
     
-    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0:generateContent', {
+    // Use the correct Google Imagen API endpoint
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0:generateContent?key=${apiKey}`, {
         method: 'POST',
         headers: {
-            'Authorization': `Bearer ${apiKey}`,
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({
             contents: [{
                 parts: [{
-                    text: `Generate an image: ${prompt}`
+                    text: prompt
                 }]
             }],
             generationConfig: {
-                temperature: 0.7,
-                topK: 40,
-                topP: 0.95,
+                temperature: 0.4,
+                topK: 32,
+                topP: 1,
                 maxOutputTokens: 2048
-            },
-            safetySettings: [
-                {
-                    category: "HARM_CATEGORY_HARASSMENT",
-                    threshold: "BLOCK_MEDIUM_AND_ABOVE"
-                },
-                {
-                    category: "HARM_CATEGORY_HATE_SPEECH",
-                    threshold: "BLOCK_MEDIUM_AND_ABOVE"
-                },
-                {
-                    category: "HARM_CATEGORY_SEXUALLY_EXPLICIT",
-                    threshold: "BLOCK_MEDIUM_AND_ABOVE"
-                },
-                {
-                    category: "HARM_CATEGORY_DANGEROUS_CONTENT",
-                    threshold: "BLOCK_MEDIUM_AND_ABOVE"
-                }
-            ]
+            }
         })
     });
 
     if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
+        console.error('API Error Details:', errorData);
         throw new Error(`API Error: ${response.status} - ${errorData.error?.message || 'Unknown error'}`);
     }
 
     const data = await response.json();
+    console.log('API Response:', data);
     
     // Extract image data from response
     const imageData = data.candidates?.[0]?.content?.parts?.[0]?.inlineData;
     if (!imageData) {
+        console.error('No image data in response:', data);
         throw new Error('No image data received from API');
     }
 
