@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk AI Image Generator - Free Tool</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-magic"></i> Bulk AI Image Generator</h1>
+            <p>Free tool for generating multiple images from prompts using your own Google Imagen API keys</p>
+            <div class="api-notice">
+                <i class="fas fa-info-circle"></i>
+                <strong>Free to use!</strong> You provide your own API keys. No data is stored on our servers.
+            </div>
+        </header>
+
+        <main>
+            <!-- API Key Manager Section -->
+            <section class="api-section">
+                <h2><i class="fas fa-key"></i> API Key Manager</h2>
+                <div class="api-instructions">
+                    <h3>How to get your API keys:</h3>
+                    <ol>
+                        <li>Visit <a href="https://aistudio.google.com/" target="_blank">Google AI Studio</a></li>
+                        <li>Sign in with your Google account</li>
+                        <li>Create a new API key for Imagen</li>
+                        <li>Copy and paste your API key below</li>
+                        <li>Add multiple keys for better reliability</li>
+                    </ol>
+                </div>
+                <div class="api-keys-container">
+                    <div class="api-key-input">
+                        <input type="password" id="apiKeyInput" placeholder="Enter your Google Imagen API Key">
+                        <button id="addApiKey" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Add Key
+                        </button>
+                    </div>
+                    <div id="apiKeysList" class="api-keys-list">
+                        <!-- API keys will be displayed here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Prompt Input Section -->
+            <section class="prompt-section">
+                <h2><i class="fas fa-edit"></i> Prompt Input</h2>
+                <div class="prompt-input-container">
+                    <div class="input-method-tabs">
+                        <button class="tab-btn active" data-tab="direct">Direct Input</button>
+                        <button class="tab-btn" data-tab="file">File Upload</button>
+                    </div>
+                    
+                    <div class="tab-content active" id="direct-tab">
+                        <textarea id="promptTextarea" placeholder="Enter your prompts here, one per line...&#10;Example:&#10;A beautiful sunset over mountains&#10;A futuristic city skyline&#10;A cozy coffee shop interior"></textarea>
+                    </div>
+                    
+                    <div class="tab-content" id="file-tab">
+                        <div class="file-upload-area">
+                            <input type="file" id="promptFile" accept=".txt" style="display: none;">
+                            <div class="upload-zone" id="uploadZone">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Click to upload a .txt file with prompts (one per line)</p>
+                                <button class="btn btn-secondary" onclick="document.getElementById('promptFile').click()">
+                                    Choose File
+                                </button>
+                            </div>
+                            <div id="fileInfo" class="file-info" style="display: none;">
+                                <p><i class="fas fa-file-alt"></i> <span id="fileName"></span></p>
+                                <p><i class="fas fa-list"></i> <span id="promptCount"></span> prompts loaded</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Controls Section -->
+            <section class="controls-section">
+                <h2><i class="fas fa-sliders-h"></i> Generation Controls</h2>
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label for="imagesPerPrompt">Images per Prompt:</label>
+                        <select id="imagesPerPrompt">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3" selected>3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="aspectRatio">Aspect Ratio:</label>
+                        <select id="aspectRatio">
+                            <option value="1:1">Square (1:1)</option>
+                            <option value="3:4">Portrait (3:4)</option>
+                            <option value="4:3">Landscape (4:3)</option>
+                            <option value="16:9">Cinematic (16:9)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button id="generateBtn" class="btn btn-primary btn-large">
+                    <i class="fas fa-play"></i> Generate Images
+                </button>
+            </section>
+
+            <!-- Progress Section -->
+            <section id="progressSection" class="progress-section" style="display: none;">
+                <h2><i class="fas fa-spinner fa-spin"></i> Generating Images...</h2>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div id="progressFill" class="progress-fill"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span id="progressText">0 / 0 completed</span>
+                        <span id="currentPrompt">Processing: </span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Gallery Section -->
+            <section id="gallerySection" class="gallery-section">
+                <div class="gallery-header">
+                    <h2><i class="fas fa-images"></i> Generated Images</h2>
+                    <div class="gallery-controls">
+                        <button id="downloadAllBtn" class="btn btn-secondary" style="display: none;">
+                            <i class="fas fa-download"></i> Download All (.zip)
+                        </button>
+                        <button id="clearGalleryBtn" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Clear Gallery
+                        </button>
+                    </div>
+                </div>
+                <div id="imageGallery" class="image-gallery">
+                    <!-- Generated images will be displayed here -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>About This Tool</h4>
+                    <p>This is a free, open-source tool that runs entirely in your browser. Your API keys and data are stored locally and never sent to our servers.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Privacy & Security</h4>
+                    <ul>
+                        <li>✅ API keys stored locally in your browser</li>
+                        <li>✅ No data sent to external servers</li>
+                        <li>✅ Open source and transparent</li>
+                        <li>✅ No tracking or analytics</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="https://aistudio.google.com/" target="_blank">Get API Keys</a></li>
+                        <li><a href="README.md" target="_blank">Full Documentation</a></li>
+                        <li><a href="QUICK-START.md" target="_blank">Quick Start Guide</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Bulk AI Image Generator - Free and Open Source</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="errorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> Error</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p id="errorMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeErrorModal()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
